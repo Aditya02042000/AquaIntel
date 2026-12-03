@@ -9,13 +9,14 @@ object FirebaseUtils {
     private val auth = FirebaseAuth.getInstance()
 
     fun saveUser(user: User, onComplete: (Boolean) -> Unit) {
-        val uid = auth.currentUser?.uid
-        if (uid == null) {
+        val uid = auth.currentUser?.uid ?: user.uid
+        if (uid.isBlank()) {
             onComplete(false)
             return
         }
+        val userToSave = user.copy(uid = uid)
         db.collection("users").document(uid)
-            .set(user)
+            .set(userToSave)
             .addOnSuccessListener { onComplete(true) }
             .addOnFailureListener { onComplete(false) }
     }

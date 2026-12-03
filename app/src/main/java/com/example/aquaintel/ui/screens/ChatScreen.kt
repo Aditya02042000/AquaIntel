@@ -33,9 +33,8 @@ fun ChatScreen(onBack: () -> Unit = {}) {
     val msgs = remember {
         mutableStateListOf(
             ChatMessage(
-                "Hi! I'm your AquaIntel AI. Ask me anything about your health, nutrition, or wellness.",
-                false,
-                "9:30 AM"
+                "Welcome to AquaIntel AI Advisor! Ask me anything about water quality parameters (pH, TDS, Turbidity, DO), WHO standards, or filtration methods.",
+                false
             )
         )
     }
@@ -44,24 +43,24 @@ fun ChatScreen(onBack: () -> Unit = {}) {
     var isTyping by remember { mutableStateOf(false) }
 
     val suggestions = listOf(
-        "Analyze my report",
-        "Nutrition advice",
-        "Exercise tips",
-        "How's my BP?"
+        "WHO Drinking Standards",
+        "How to lower high TDS?",
+        "Ideal pH for safe water",
+        "Acceptable Turbidity NTU"
     )
 
     val chatModel = remember { AquaIntelChatModel() }
 
     fun sendMessage(text: String) {
         if (text.isBlank()) return
-        msgs.add(ChatMessage(text, true, "Now"))
+        msgs.add(ChatMessage(text, true))
         input = ""
         isTyping = true
 
         scope.launch {
-            val response = chatModel.getChatResponse(text) ?: "I'm sorry, I couldn't process that."
+            val response = chatModel.getChatResponse(text) ?: "I'm sorry, I couldn't process your request right now."
             isTyping = false
-            msgs.add(ChatMessage(response, false, "Now"))
+            msgs.add(ChatMessage(response, false))
         }
     }
 
@@ -81,14 +80,14 @@ fun ChatScreen(onBack: () -> Unit = {}) {
                         Spacer(Modifier.width(8.dp))
 
                         Column {
-                            Text("AI Health Assistant", fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                            Text(if (isTyping) "Typing..." else "Online", fontSize = 10.sp, color = LeafGreen)
+                            Text("AI Water Quality Advisor", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text(if (isTyping) "Thinking..." else "Online", fontSize = 10.sp, color = LeafGreen)
                         }
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
@@ -156,7 +155,7 @@ fun ChatScreen(onBack: () -> Unit = {}) {
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Ask something...") },
+                    placeholder = { Text("Ask about water quality...") },
                     singleLine = true,
                     enabled = !isTyping
                 )
@@ -170,7 +169,7 @@ fun ChatScreen(onBack: () -> Unit = {}) {
                     if (isTyping) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     } else {
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Send")
                     }
                 }
             }

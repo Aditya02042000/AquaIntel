@@ -16,13 +16,11 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -223,27 +221,16 @@ fun LoginScreen(
                     modifier = Modifier.size(68.dp).background(White.copy(alpha = 0.2f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Canvas(modifier = Modifier.size(40.dp)) {
-                        val cx = size.width / 2
-                        val cy = size.height / 2
-                        val r = size.width * 0.38f
-                        drawRoundRect(
-                            color = White,
-                            topLeft = Offset(cx - r * 0.28f, cy - r),
-                            size = Size(r * 0.56f, r * 2f),
-                            cornerRadius = CornerRadius(r * 0.14f)
-                        )
-                        drawRoundRect(
-                            color = White,
-                            topLeft = Offset(cx - r, cy - r * 0.28f),
-                            size = Size(r * 2f, r * 0.56f),
-                            cornerRadius = CornerRadius(r * 0.14f)
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Rounded.WaterDrop,
+                        contentDescription = "AquaIntel",
+                        tint = White,
+                        modifier = Modifier.size(36.dp)
+                    )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(text = "AquaIntel", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = White)
-                Text(text = "Sign in to continue", fontSize = 13.sp, color = White.copy(alpha = 0.75f))
+                Text(text = "Water Quality Data Management", fontSize = 13.sp, color = White.copy(alpha = 0.85f))
             }
         }
 
@@ -261,7 +248,7 @@ fun LoginScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = "Welcome back",
+                    text = "Sign In to Your Workspace",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -270,7 +257,7 @@ fun LoginScreen(
                 AppTextField(
                     value = email,
                     onValueChange = { email = it },
-                    placeholder = "Email",
+                    placeholder = "Email Address",
                     leadingIcon = Icons.Default.Email
                 )
 
@@ -451,7 +438,7 @@ fun SignUpScreen(
             )
 
             Text(
-                text = "Start tracking your health today",
+                text = "Start managing water quality data today",
                 fontSize = 14.sp,
                 color = GrayMid
             )
@@ -468,7 +455,7 @@ fun SignUpScreen(
             AppTextField(
                 value = email,
                 onValueChange = { email = it },
-                placeholder = "Email",
+                placeholder = "Email Address",
                 leadingIcon = Icons.Default.Email
             )
 
@@ -520,8 +507,7 @@ fun SignUpScreen(
                             val newUser = User(
                                 name = name,
                                 email = email,
-                                joinDate = java.text.SimpleDateFormat("MMM yyyy", java.util.Locale.getDefault()).format(java.util.Date()),
-                                healthScore = 75
+                                joinDate = java.text.SimpleDateFormat("MMM yyyy", java.util.Locale.getDefault()).format(java.util.Date())
                             )
                             onSignUp(newUser)
                         }

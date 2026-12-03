@@ -24,9 +24,10 @@ class AquaIntelChatModel {
         apiKey = apiKey,
         systemInstruction = content {
             text(
-                "You are a highly helpful and versatile AI assistant for the AquaIntel app. " +
-                    "Your goal is to answer EVERY question asked by the user clearly and accurately, " +
-                    "whether it is about water, tech, or general knowledge."
+                "You are AquaIntel AI, an intelligent environmental and water quality advisor. " +
+                    "Your role is to help users understand water quality parameters (pH, Turbidity, TDS, Temperature, Dissolved Oxygen, Heavy Metals), " +
+                    "water safety standards (WHO & IS 10500), filtration techniques, and water conservation practices. " +
+                    "Provide clear, professional, and practical advice."
             )
         },
         safetySettings = safetySettings

@@ -22,23 +22,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.aquaintel.BuildConfig
-import com.example.aquaintel.data.model.User
-import com.example.aquaintel.data.remote.AnalysisResult
+import com.example.aquaintel.data.model.WaterSample
 import com.example.aquaintel.data.remote.GeminiUtils
+import com.example.aquaintel.data.remote.WaterAnalysisResult
 import com.example.aquaintel.ui.theme.*
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportUploadScreen(
-    user: User,
-    onReportAnalyzed: (User) -> Unit,
+    onSampleExtracted: (WaterSample) -> Unit,
     onBack: () -> Unit
 ) {
     var reportText by remember { mutableStateOf("") }
     var fileName by remember { mutableStateOf<String?>(null) }
     var isAnalyzing by remember { mutableStateOf(false) }
-    var analysisResult by remember { mutableStateOf<AnalysisResult?>(null) }
+    var analysisResult by remember { mutableStateOf<WaterAnalysisResult?>(null) }
     var errorMessage by remember { mutableStateOf("") }
 
     val context = LocalContext.current
@@ -60,7 +59,7 @@ fun ReportUploadScreen(
                 reportText = if (!textContent.isNullOrBlank()) {
                     textContent
                 } else {
-                    "File Selected: $fileName\n\nPlease paste key values from the report below for analysis."
+                    "File Selected: $fileName\n\nPlease paste key parameter values from your water lab report below."
                 }
                 errorMessage = ""
             }
@@ -71,10 +70,10 @@ fun ReportUploadScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("AI Report Analysis", fontWeight = FontWeight.Bold) },
+                title = { Text("AI Water Report Analysis", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
@@ -100,7 +99,7 @@ fun ReportUploadScreen(
                 )
 
                 Text(
-                    "Upload report or paste text to update your health profile.",
+                    "Upload a lab report or paste text to extract water parameters and recommendations.",
                     fontSize = 14.sp,
                     color = GrayMid,
                     textAlign = TextAlign.Center
@@ -122,7 +121,7 @@ fun ReportUploadScreen(
 
                     Button(
                         onClick = {
-                            reportText = "Patient Age: 28. Heart Rate: 72 bpm. BP: 120/80 mmHg. Oxygen: 99%. Weight: 65kg. Height: 170cm."
+                            reportText = "Sample Source: Central Lake. pH: 7.4. Turbidity: 1.8 NTU. TDS: 210 ppm. Temp: 23.5 C. Dissolved Oxygen: 6.8 mg/L."
                             fileName = null
                             errorMessage = ""
                         },
@@ -147,7 +146,7 @@ fun ReportUploadScreen(
                     value = reportText,
                     onValueChange = { reportText = it },
                     modifier = Modifier.fillMaxWidth().height(150.dp),
-                    placeholder = { Text("Paste report content...") },
+                    placeholder = { Text("Paste water report content...") },
                     shape = RoundedCornerShape(12.dp)
                 )
 
@@ -169,7 +168,7 @@ fun ReportUploadScreen(
                         }
                         isAnalyzing = true
                         scope.launch {
-                            val result = GeminiUtils.analyzeReport(context, reportText)
+                            val result = GeminiUtils.analyzeWaterReport(context, reportText)
                             isAnalyzing = false
                             if (result == null) {
                                 errorMessage = "Unable to analyze report. Please check your API key and network connection."
@@ -186,11 +185,11 @@ fun ReportUploadScreen(
                     if (isAnalyzing) {
                         CircularProgressIndicator(color = White, modifier = Modifier.size(24.dp))
                     } else {
-                        Text("Analyze with AI", fontWeight = FontWeight.Bold)
+                        Text("Analyze Water Parameters", fontWeight = FontWeight.Bold)
                     }
                 }
             } else {
-                Text("Analysis Results", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Charcoal)
+                Text("Analysis & Recommendations", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Charcoal)
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -198,10 +197,12 @@ fun ReportUploadScreen(
                     elevation = CardDefaults.cardElevation(2.dp)
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ResultRow("Heart Rate", "${currentResult.updatedUser.heartRate} bpm")
-                        ResultRow("Blood Pressure", "${currentResult.updatedUser.bloodPressure} mmHg")
-                        ResultRow("Oxygen Level", "${currentResult.updatedUser.oxygenLevel}%")
-                        ResultRow("Health Score", "${currentResult.updatedUser.healthScore}/100")
+                        ResultRow("Water Source", currentResult.sample.sourceName)
+                        ResultRow("pH Level", "${currentResult.sample.ph}")
+                        ResultRow("Turbidity", "${currentResult.sample.turbidity} NTU")
+                        ResultRow("Total Dissolved Solids", "${currentResult.sample.tds.toInt()} ppm")
+                        ResultRow("Dissolved Oxygen", "${currentResult.sample.dissolvedOxygen} mg/L")
+                        ResultRow("Water Quality Status", currentResult.sample.qualityStatus)
                     }
                 }
 
@@ -213,36 +214,26 @@ fun ReportUploadScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Info, null, tint = ForestGreen, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("AI Suggestions", fontWeight = FontWeight.Bold, color = ForestGreen)
+                            Text("Recommendations", fontWeight = FontWeight.Bold, color = ForestGreen)
                         }
                         Spacer(Modifier.height(8.dp))
-                        Text(currentResult.suggestions, fontSize = 13.sp, color = Charcoal)
+                        Text(currentResult.recommendations, fontSize = 13.sp, color = Charcoal)
                     }
                 }
 
                 Button(
                     onClick = {
-                        val analyzed = currentResult.updatedUser
-                        val finalUser = user.copy(
-                            age = analyzed.age.takeIf { it.isNotBlank() && it != "0" } ?: user.age,
-                            weight = analyzed.weight.takeIf { it.isNotBlank() && it != "0" } ?: user.weight,
-                            height = analyzed.height.takeIf { it.isNotBlank() && it != "0" } ?: user.height,
-                            heartRate = analyzed.heartRate.takeIf { it.isNotBlank() && it != "0" } ?: user.heartRate,
-                            bloodPressure = analyzed.bloodPressure.takeIf { it.isNotBlank() && it != "0/0" } ?: user.bloodPressure,
-                            oxygenLevel = analyzed.oxygenLevel.takeIf { it.isNotBlank() && it != "0" } ?: user.oxygenLevel,
-                            healthScore = analyzed.healthScore
-                        )
-                        onReportAnalyzed(finalUser)
+                        onSampleExtracted(currentResult.sample)
                     },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = ForestGreen)
                 ) {
-                    Text("Apply Changes to Profile", fontWeight = FontWeight.Bold)
+                    Text("Save Sample to Database", fontWeight = FontWeight.Bold)
                 }
 
                 TextButton(onClick = { analysisResult = null }) {
-                    Text("Re-analyze another report", color = GrayMid)
+                    Text("Analyze another report", color = GrayMid)
                 }
             }
         }

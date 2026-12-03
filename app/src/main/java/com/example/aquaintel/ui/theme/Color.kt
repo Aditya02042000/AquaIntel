@@ -2,30 +2,35 @@ package com.example.aquaintel.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Modern AquaIntel Ocean Teal & Slate Palette
-val Cream        = Color(0xFFF4F8FB) // Cool Mist Background
-val CreamDark    = Color(0xFFE1EBF2) // Subtle Ice Border / Divider
+// AquaIntel Ocean Teal & Slate Professional Palette
+val Cream        = Color(0xFFF8FAFC) // Cool Slate Background
+val CreamDark    = Color(0xFFE2E8F0) // Subtle Ice Border / Divider
 val White        = Color(0xFFFFFFFF)
 
-val ForestGreen  = Color(0xFF0A6C74) // Primary Deep Ocean Teal
-val LeafGreen    = Color(0xFF0D9488) // Secondary Vibrant Aqua Teal
-val SageGreen    = Color(0xFF2CB1A6) // Soft Aqua Accent
-val MintGreen    = Color(0xFFCFFAFE) // Light Cyan Tint
+val ForestGreen  = Color(0xFF0F766E) // Deep Ocean Teal (Primary)
+val LeafGreen    = Color(0xFF0D9488) // Vibrant Aqua (Secondary)
+val SageGreen    = Color(0xFF14B8A6) // Bright Aqua Accent
+val MintGreen    = Color(0xFFCCFBF1) // Light Cyan Tint
 
 val Charcoal     = Color(0xFF0F172A) // Deep Slate Navy
 val GrayMid      = Color(0xFF475569) // Cool Slate Text
 val GrayLight    = Color(0xFF94A3B8) // Muted Slate
 
-val CardPink     = Color(0xFFFFE4E6) // Soft Rose (Heart Rate)
-val CardBlue     = Color(0xFFE0F2FE) // Soft Sky Blue (Oxygen / Sleep)
-val CardYellow   = Color(0xFFFEF3C7) // Soft Amber (Blood Pressure)
-val CardGreen    = Color(0xFFCCFBF1) // Soft Aqua (Activity)
-val CardOrange   = Color(0xFFFFEDD5) // Soft Peach (Nutrition)
+// Clean Aquatic Card Colors
+val CardAqua     = Color(0xFFE0F2FE) // Soft Sky Blue (pH)
+val CardCyan     = Color(0xFFCCFBF1) // Soft Teal Cyan (Turbidity)
+val CardMist     = Color(0xFFF1F5F9) // Cool Ice Slate (TDS)
+val CardEmerald  = Color(0xFFD1FAE5) // Soft Emerald (DO)
+val CardAmber    = Color(0xFFFEF3C7) // Soft Amber (Temperature)
 
-val CoralRed     = Color(0xFFE11D48) // Alert Rose Red
-val SoftOrange   = Color(0xFFF97316) // Vibrant Coral Orange
-val GoldYellow   = Color(0xFFF59E0B) // Warm Amber
+val StatusSafe   = Color(0xFF059669) // Emerald Green
+val StatusMod    = Color(0xFFD97706) // Warm Amber
+val StatusUnsafe = Color(0xFFDC2626) // Crimson Red
 
-val RiskLow      = Color(0xFF0D9488) // Low Risk Teal
-val RiskRem      = Color(0xFFF59E0B) // Moderate Amber
-val RiskBad      = Color(0xFF0F172A) // High Risk Slate
+val CoralRed     = Color(0xFFE11D48) // Alert Red
+val SoftOrange   = Color(0xFFEA580C) // Warning Orange
+val GoldYellow   = Color(0xFFD97706) // Amber Yellow
+
+val RiskLow      = Color(0xFF059669) // Safe / Low Risk Green
+val RiskRem      = Color(0xFFD97706) // Moderate Risk Amber
+val RiskBad      = Color(0xFFDC2626) // Unsafe / High Risk Red

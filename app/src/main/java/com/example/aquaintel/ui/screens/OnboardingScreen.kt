@@ -11,7 +11,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.aquaintel.data.model.User
@@ -24,12 +23,11 @@ fun OnboardingScreen(
     onComplete: (User) -> Unit
 ) {
     var name by remember { mutableStateOf(user.name) }
-    var age by remember { mutableStateOf("") }
-    var height by remember { mutableStateOf("") }
-    var weight by remember { mutableStateOf("") }
-    var gender by remember { mutableStateOf("Male") }
+    var organization by remember { mutableStateOf("Water Board") }
+    var location by remember { mutableStateOf("Central Region") }
+    var selectedRole by remember { mutableStateOf("Analyst") }
 
-    val genders = listOf("Male", "Female", "Other")
+    val roles = listOf("Inspector", "Analyst", "Researcher", "Household")
 
     Box(
         modifier = Modifier
@@ -46,22 +44,22 @@ fun OnboardingScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(30.dp))
 
             Text(
-                text = "Complete Your Profile",
+                text = "Welcome to AquaIntel",
                 fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.onBackground
             )
 
             Text(
-                text = "Help us personalize your health journey",
+                text = "Set up your water research profile",
                 fontSize = 14.sp,
                 color = GrayMid
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             AppTextField(
                 value = name,
@@ -70,31 +68,19 @@ fun OnboardingScreen(
             )
 
             AppTextField(
-                value = age,
-                onValueChange = { if (it.all { char -> char.isDigit() }) age = it },
-                placeholder = "Age",
-                keyType = KeyboardType.Number
+                value = organization,
+                onValueChange = { organization = it },
+                placeholder = "Organization / Company / Board"
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppTextField(
-                    value = height,
-                    onValueChange = { if (it.all { char -> char.isDigit() }) height = it },
-                    placeholder = "Height (cm)",
-                    keyType = KeyboardType.Number,
-                    modifier = Modifier.weight(1f)
-                )
-                AppTextField(
-                    value = weight,
-                    onValueChange = { if (it.all { char -> char.isDigit() }) weight = it },
-                    placeholder = "Weight (kg)",
-                    keyType = KeyboardType.Number,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            AppTextField(
+                value = location,
+                onValueChange = { location = it },
+                placeholder = "Region / City / Site Location"
+            )
 
             Text(
-                text = "Gender",
+                text = "Your Role",
                 modifier = Modifier.align(Alignment.Start),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -104,10 +90,10 @@ fun OnboardingScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                genders.forEach { g ->
-                    val selected = gender == g
+                roles.forEach { r ->
+                    val selected = selectedRole == r
                     Button(
-                        onClick = { gender = g },
+                        onClick = { selectedRole = r },
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (selected) ForestGreen else White,
@@ -117,7 +103,7 @@ fun OnboardingScreen(
                         elevation = ButtonDefaults.buttonElevation(if (selected) 4.dp else 0.dp),
                         border = if (!selected) BorderStroke(1.dp, CreamDark) else null
                     ) {
-                        Text(g, fontSize = 12.sp)
+                        Text(r, fontSize = 11.sp, maxLines = 1)
                     }
                 }
             }
@@ -126,13 +112,11 @@ fun OnboardingScreen(
 
             Button(
                 onClick = {
-                    if (name.isNotBlank() && age.isNotBlank() && height.isNotBlank() && weight.isNotBlank()) {
+                    if (name.isNotBlank()) {
                         val updatedUser = user.copy(
                             name = name,
-                            age = age,
-                            height = height,
-                            weight = weight,
-                            gender = gender
+                            organization = organization,
+                            location = location
                         )
                         onComplete(updatedUser)
                     }
@@ -143,7 +127,7 @@ fun OnboardingScreen(
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = ForestGreen)
             ) {
-                Text("Start Your Journey", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Get Started", fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

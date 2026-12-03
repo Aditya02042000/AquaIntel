@@ -1,6 +1,5 @@
 package com.example.aquaintel.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -13,13 +12,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = MintGreen,
-    secondary = SageGreen,
+    primary = Color(0xFF2DD4BF),
+    secondary = Color(0xFF38BDF8),
     tertiary = SoftOrange,
     background = Charcoal,
-    surface = Color(0xFF2C2C2E),
-    onBackground = Cream,
-    onSurface = White
+    surface = Color(0xFF1E293B),
+    onBackground = Color(0xFFF1F5F9),
+    onSurface = Color(0xFFF8FAFC)
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -35,8 +34,7 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun AquaIntelTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = false, // Disabled by default to respect custom colors
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -44,7 +42,6 @@ fun AquaIntelTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }

@@ -3,14 +3,21 @@ package com.example.aquaintel
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
-import com.google.firebase.auth.FirebaseAuth
+import com.example.aquaintel.data.local.ThemeManager
+import com.example.aquaintel.data.model.User
+import com.example.aquaintel.data.remote.FirebaseUtils
+import com.example.aquaintel.navigation.Screen
+import com.example.aquaintel.ui.screens.*
 import com.example.aquaintel.ui.theme.AquaIntelTheme
+import com.google.firebase.auth.FirebaseAuth
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             val context = LocalContext.current
             val themeManager = remember { ThemeManager(context) }
@@ -31,7 +38,6 @@ fun MainApp() {
     var isUserLoaded by remember { mutableStateOf(false) }
     var splashFinished by remember { mutableStateOf(false) }
 
-    // Check login state and load data
     LaunchedEffect(Unit) {
         val currentUser = auth.currentUser
         if (currentUser != null) {
@@ -44,11 +50,9 @@ fun MainApp() {
         }
     }
 
-    // Navigation logic for Splash screen
     LaunchedEffect(isUserLoaded, splashFinished) {
         if (isUserLoaded && splashFinished && currentScreen == Screen.Splash) {
             if (auth.currentUser != null) {
-                // If the user has a skeleton profile (age is "0"), send them to Onboarding
                 currentScreen = if (user.age == "0" || user.age.isBlank()) Screen.Onboarding else Screen.Dashboard
             } else {
                 currentScreen = Screen.Login
@@ -61,12 +65,40 @@ fun MainApp() {
             splashFinished = true
         }
         Screen.Login -> LoginScreen(
-            onLogin = { 
-                // Navigate immediately to improve perceived speed
+            onLogin = {
+                val fbUser = auth.currentUser
+                if (fbUser != null) {
+                    user = user.copy(
+                        name = fbUser.displayName ?: user.name,
+                        email = fbUser.email ?: user.email
+                    )
+                }
                 currentScreen = Screen.Dashboard
                 FirebaseUtils.getUser { loadedUser ->
-                    if (loadedUser != null) user = loadedUser
+                    if (loadedUser != null) {
+                        user = loadedUser
+                    } else if (user.age == "0" || user.age.isBlank()) {
+                        currentScreen = Screen.Onboarding
+                    }
                 }
+            },
+            onGuestLogin = {
+                user = User(
+                    name = "Alex Rivera",
+                    email = "demo@aquaintel.app",
+                    age = "28",
+                    height = "175",
+                    weight = "70",
+                    gender = "Male",
+                    isPro = true,
+                    healthScore = 88,
+                    joinDate = "Dec 2026",
+                    heartRate = "72",
+                    bloodPressure = "121/80",
+                    oxygenLevel = "98",
+                    sleepHours = "7.4"
+                )
+                currentScreen = Screen.Dashboard
             },
             onSignUp = { currentScreen = Screen.SignUp }
         )
@@ -82,17 +114,15 @@ fun MainApp() {
             onComplete = { updatedUser ->
                 user = updatedUser
                 currentScreen = Screen.Dashboard
-                FirebaseUtils.saveUser(updatedUser) {
-                    // saved in background
-                }
+                FirebaseUtils.saveUser(updatedUser) {}
             }
         )
         Screen.Dashboard -> DashboardScreen(
             user = user,
             onNavigate = { currentScreen = it },
-            onLogout = { 
+            onLogout = {
                 auth.signOut()
-                currentScreen = Screen.Login 
+                currentScreen = Screen.Login
             }
         )
         Screen.Home -> HomeScreen(
@@ -101,19 +131,19 @@ fun MainApp() {
             onBack = { currentScreen = Screen.Dashboard }
         )
         Screen.BloodPressure -> BloodPressureScreen(
-            onNavigate = { currentScreen = Screen.Home }
+            onNavigate = { currentScreen = it }
         )
         Screen.HeartRate -> HeartRateScreen(
             onBack = { currentScreen = Screen.Home }
         )
         Screen.Sleep -> SleepScreen(
-            onNavigate = { currentScreen = Screen.Home }
+            onNavigate = { currentScreen = it }
         )
         Screen.Nutrition -> NutritionScreen(
-            onNavigate = { currentScreen = Screen.Home }
+            onNavigate = { currentScreen = it }
         )
         Screen.Activity -> ActivityScreen(
-            onNavigate = { currentScreen = Screen.Home }
+            onNavigate = { currentScreen = it }
         )
         Screen.Chat -> ChatScreen(
             onBack = { currentScreen = Screen.Dashboard }
@@ -134,7 +164,10 @@ fun MainApp() {
         )
         Screen.Profile -> ProfileScreen(
             user = user,
-            onUpdate = { user = it },
+            onUpdate = { updatedUser ->
+                user = updatedUser
+                FirebaseUtils.saveUser(updatedUser) {}
+            },
             onNavigate = { currentScreen = it },
             onBack = { currentScreen = Screen.Dashboard }
         )
